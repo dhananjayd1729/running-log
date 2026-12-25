@@ -1,0 +1,307 @@
+{
+ "source": "strava-api",
+ "updated": "2026-12-25T11:20:02Z",
+ "runs": [
+  {
+   "date": "2026-11-28",
+   "distance_m": 2004.3,
+   "moving_time_s": 633,
+   "pace_s_per_km": 316,
+   "elevation_m": 55.1
+  },
+  {
+   "date": "2026-11-22",
+   "distance_m": 2013.7,
+   "moving_time_s": 632,
+   "pace_s_per_km": 314,
+   "elevation_m": 51.1
+  },
+  {
+   "date": "2026-11-09",
+   "distance_m": 2003.4,
+   "moving_time_s": 629,
+   "pace_s_per_km": 314,
+   "elevation_m": 61.6
+  },
+  {
+   "date": "2026-11-05",
+   "distance_m": 5003.1,
+   "moving_time_s": 1555,
+   "pace_s_per_km": 311,
+   "elevation_m": 140.1
+  },
+  {
+   "date": "2026-10-30",
+   "distance_m": 2008.7,
+   "moving_time_s": 611,
+   "pace_s_per_km": 304,
+   "elevation_m": 53.7
+  },
+  {
+   "date": "2026-10-29",
+   "distance_m": 5015.3,
+   "moving_time_s": 1625,
+   "pace_s_per_km": 324,
+   "elevation_m": 145.6
+  },
+  {
+   "date": "2026-10-24",
+   "distance_m": 5001.2,
+   "moving_time_s": 1630,
+   "pace_s_per_km": 326,
+   "elevation_m": 139.8
+  },
+  {
+   "date": "2026-10-21",
+   "distance_m": 2001.2,
+   "moving_time_s": 636,
+   "pace_s_per_km": 318,
+   "elevation_m": 54.7
+  },
+  {
+   "date": "2026-10-19",
+   "distance_m": 2006.6,
+   "moving_time_s": 659,
+   "pace_s_per_km": 328,
+   "elevation_m": 53.9
+  },
+  {
+   "date": "2026-10-17",
+   "distance_m": 5053.0,
+   "moving_time_s": 1708,
+   "pace_s_per_km": 338,
+   "elevation_m": 137.5
+  },
+  {
+   "date": "2026-10-16",
+   "distance_m": 2077.6,
+   "moving_time_s": 651,
+   "pace_s_per_km": 313,
+   "elevation_m": 55.0
+  },
+  {
+   "date": "2026-10-15",
+   "distance_m": 2179.4,
+   "moving_time_s": 683,
+   "pace_s_per_km": 313,
+   "elevation_m": 60.0
+  },
+  {
+   "date": "2026-10-14",
+   "distance_m": 1003.0,
+   "moving_time_s": 330,
+   "pace_s_per_km": 329,
+   "elevation_m": 28.8
+  },
+  {
+   "date": "2026-10-13",
+   "distance_m": 2050.3,
+   "moving_time_s": 660,
+   "pace_s_per_km": 322,
+   "elevation_m": 35.7
+  },
+  {
+   "date": "2026-10-11",
+   "distance_m": 4208.0,
+   "moving_time_s": 1173,
+   "pace_s_per_km": 279,
+   "elevation_m": 110.7
+  },
+  {
+   "date": "2026-10-02",
+   "distance_m": 5047.4,
+   "moving_time_s": 1750,
+   "pace_s_per_km": 347,
+   "elevation_m": 130.5
+  },
+  {
+   "date": "2026-09-30",
+   "distance_m": 2533.7,
+   "moving_time_s": 832,
+   "pace_s_per_km": 328,
+   "elevation_m": 67.8
+  },
+  {
+   "date": "2026-09-28",
+   "distance_m": 2513.6,
+   "moving_time_s": 859,
+   "pace_s_per_km": 342,
+   "elevation_m": 67.4
+  },
+  {
+   "date": "2026-09-26",
+   "distance_m": 3004.0,
+   "moving_time_s": 1047,
+   "pace_s_per_km": 349,
+   "elevation_m": 72.8
+  },
+  {
+   "date": "2026-09-25",
+   "distance_m": 2000.7,
+   "moving_time_s": 652,
+   "pace_s_per_km": 326,
+   "elevation_m": 52.4
+  },
+  {
+   "date": "2026-09-24",
+   "distance_m": 2047.9,
+   "moving_time_s": 658,
+   "pace_s_per_km": 321,
+   "elevation_m": 54.0
+  },
+  {
+   "date": "2026-09-23",
+   "distance_m": 2002.9,
+   "moving_time_s": 681,
+   "pace_s_per_km": 340,
+   "elevation_m": 56.2
+  },
+  {
+   "date": "2026-09-22",
+   "distance_m": 2012.9,
+   "moving_time_s": 657,
+   "pace_s_per_km": 326,
+   "elevation_m": 52.2
+  },
+  {
+   "date": "2026-09-21",
+   "distance_m": 2004.1,
+   "moving_time_s": 682,
+   "pace_s_per_km": 340,
+   "elevation_m": 45.0
+  },
+  {
+   "date": "2026-09-19",
+   "distance_m": 2002.1,
+   "moving_time_s": 657,
+   "pace_s_per_km": 328,
+   "elevation_m": 51.3
+  },
+  {
+   "date": "2026-09-18",
+   "distance_m": 2042.4,
+   "moving_time_s": 658,
+   "pace_s_per_km": 322,
+   "elevation_m": 51.9
+  },
+  {
+   "date": "2026-09-17",
+   "distance_m": 2004.7,
+   "moving_time_s": 687,
+   "pace_s_per_km": 343,
+   "elevation_m": 48.9
+  },
+  {
+   "date": "2026-09-16",
+   "distance_m": 2004.0,
+   "moving_time_s": 632,
+   "pace_s_per_km": 315,
+   "elevation_m": 51.2
+  },
+  {
+   "date": "2026-09-15",
+   "distance_m": 2108.5,
+   "moving_time_s": 683,
+   "pace_s_per_km": 324,
+   "elevation_m": 52.8
+  },
+  {
+   "date": "2026-09-13",
+   "distance_m": 2006.3,
+   "moving_time_s": 656,
+   "pace_s_per_km": 327,
+   "elevation_m": 53.4
+  },
+  {
+   "date": "2026-09-11",
+   "distance_m": 2028.8,
+   "moving_time_s": 704,
+   "pace_s_per_km": 347,
+   "elevation_m": 55.4
+  },
+  {
+   "date": "2026-09-10",
+   "distance_m": 2005.3,
+   "moving_time_s": 665,
+   "pace_s_per_km": 332,
+   "elevation_m": 53.8
+  },
+  {
+   "date": "2026-09-09",
+   "distance_m": 2006.1,
+   "moving_time_s": 646,
+   "pace_s_per_km": 322,
+   "elevation_m": 54.2
+  },
+  {
+   "date": "2026-09-07",
+   "distance_m": 2396.8,
+   "moving_time_s": 656,
+   "pace_s_per_km": 274,
+   "elevation_m": 59.8
+  },
+  {
+   "date": "2026-09-05",
+   "distance_m": 2019.4,
+   "moving_time_s": 658,
+   "pace_s_per_km": 326,
+   "elevation_m": 53.9
+  },
+  {
+   "date": "2026-09-04",
+   "distance_m": 2052.6,
+   "moving_time_s": 691,
+   "pace_s_per_km": 337,
+   "elevation_m": 62.7
+  },
+  {
+   "date": "2026-09-03",
+   "distance_m": 2005.1,
+   "moving_time_s": 668,
+   "pace_s_per_km": 333,
+   "elevation_m": 52.1
+  },
+  {
+   "date": "2026-09-02",
+   "distance_m": 2024.5,
+   "moving_time_s": 678,
+   "pace_s_per_km": 335,
+   "elevation_m": 56.0
+  },
+  {
+   "date": "2026-09-01",
+   "distance_m": 2038.2,
+   "moving_time_s": 715,
+   "pace_s_per_km": 351,
+   "elevation_m": 61.3
+  },
+  {
+   "date": "2026-08-31",
+   "distance_m": 2006.0,
+   "moving_time_s": 658,
+   "pace_s_per_km": 328,
+   "elevation_m": 52.7
+  },
+  {
+   "date": "2026-08-29",
+   "distance_m": 2063.6,
+   "moving_time_s": 693,
+   "pace_s_per_km": 336,
+   "elevation_m": 0.0
+  },
+  {
+   "date": "2026-08-28",
+   "distance_m": 2005.1,
+   "moving_time_s": 841,
+   "pace_s_per_km": 419,
+   "elevation_m": 47.6
+  },
+  {
+   "date": "2026-02-25",
+   "distance_m": 1417.3,
+   "moving_time_s": 556,
+   "pace_s_per_km": 392,
+   "elevation_m": 4.1
+  }
+ ]
+}

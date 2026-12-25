@@ -1,0 +1,7 @@
+# Your private keys: never upload these
+keys.txt
+
+__pycache__/
+*.zip
+activities.csv
+export_*/

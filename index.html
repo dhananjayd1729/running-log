@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhananjay’s running log</title>
+<meta name="description" content="Distance, pace and climbing from every run.">
+<meta name="theme-color" content="#0c0d0e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23f0700f'/%3E%3Cpath d='M3 13V9h2v4zM7 13V5h2v8zM11 13V3h2v10z' fill='%230c0d0e'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url(fonts/barlow-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url(fonts/barlow-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-style: italic; font-display: swap; src: url(fonts/barlow-condensed-latin-800-italic.woff2) format("woff2"); }
+
+:root {
+  color-scheme: dark;
+  --ground: #0c0d0e;
+  --line: #2b2d31;
+  --text: #f3f1ed;
+  --muted: #a6a6a3;
+  --orange: #f0700f;
+  --d0: #24262a; --d1: #6b340c; --d2: #aa500c; --d3: #f0700f; --d4: #ffbd80;
+  --edge: max(24px, calc(50% - 576px));
+  --body: "Barlow", system-ui, sans-serif;
+  --display: italic 800 1em/1 "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--text); font: 400 1rem/1.5 var(--body); }
+.wrap { padding-inline: var(--edge); }
+h1, h2 { font: var(--display); margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 4.5vw, 3rem); }
+h2 { font-size: clamp(2.25rem, 5vw, 3.5rem); }
+a { color: inherit; text-underline-offset: 3px; }
+button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); cursor: pointer; }
+button:hover { border-color: var(--muted); }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+header { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; justify-content: space-between; padding-block: 28px 20px; }
+header p { margin: 0; color: var(--muted); }
+.notice { margin: 0 0 20px; color: var(--muted); }
+
+/* The track: one lane per day of the week */
+.track { position: relative; }
+.track svg { display: block; width: 100%; }
+.track path { fill: none; }
+.track .lane-bed { stroke: var(--d0); }
+.track .lane-run { stroke: var(--orange); }
+.track .finish { stroke: var(--text); stroke-width: 3; }
+.track text { fill: var(--muted); font: 600 12px var(--body); }
+.infield { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+.infield p { margin: 0; }
+.infield .big { font: var(--display); font-size: var(--big, 6rem); line-height: .86; letter-spacing: -.02em; padding-right: .06em; }
+.infield .big small { font-size: .36em; margin-left: .12em; letter-spacing: 0; }
+.infield .sub { color: var(--muted); margin-top: 6px; }
+.day-list { margin: 14px 0 0; color: var(--muted); text-align: center; }
+
+.stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 24px; margin: 44px 0 0; }
+.stats div { display: flex; flex-direction: column; }
+.stats dt { color: var(--muted); }
+.stats dd { margin: 0; }
+.stats .value { font: var(--display); font-size: clamp(2.5rem, 5.4vw, 4rem); white-space: nowrap; }
+.stats .value small { font-size: .45em; margin-left: .15em; }
+.stats .note { color: var(--muted); font-size: .875rem; margin-top: 4px; }
+
+section { margin-top: 88px; }
+.head { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; }
+.head p { margin: 0; color: var(--muted); }
+
+/* Recent runs: a straight of track, full width */
+.straight { background: var(--orange); color: var(--ground); padding-top: 44px; }
+.straight .head { padding-inline: var(--edge); }
+.straight .head p { color: inherit; max-width: 46ch; margin-top: 8px; }
+.straight :focus-visible { outline-color: var(--ground); }
+.race { display: flex; align-items: center; gap: 20px; }
+.race output { font: var(--display); font-size: 2.25rem; min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+.race button, .more { background: var(--ground); color: var(--text); border: 0; padding: 12px 22px; font-weight: 600; }
+.race button:hover, .more:hover { background: #2b2d31; }
+.lanes { list-style: none; margin: 0; padding: 0; border-bottom: 3px solid var(--text); }
+.lane { display: grid; grid-template-columns: 150px minmax(0, 1fr) 84px 76px 72px; gap: 0 18px; align-items: center; min-height: 76px; padding-inline: var(--edge); border-top: 3px solid var(--text); }
+.lane p { margin: 0; }
+.when b { display: block; font-weight: 600; font-size: 1.0625rem; line-height: 1.3; }
+.when span { display: block; font-size: .875rem; line-height: 1.3; }
+.fact { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.fact small { display: block; font-size: .8125rem; font-weight: 400; line-height: 1.2; }
+.course { position: relative; align-self: stretch; min-height: 60px; border-left: 3px solid var(--text); --end: 128px; }
+/* A faint mark every 5 km */
+.course::before { content: ""; position: absolute; inset: 0 var(--end) 0 0; background: repeating-linear-gradient(90deg, transparent 0 calc(var(--five) - 1px), rgb(12 13 14 / .3) calc(var(--five) - 1px) var(--five)); }
+.runner { position: absolute; inset: 0 var(--end) 0 0; }
+.runner i { position: absolute; left: 0; top: 50%; height: 14px; margin-top: -7px; width: calc(var(--at) * 100%); background: var(--ground); }
+.runner i::after { content: ""; position: absolute; right: -13px; top: -6px; width: 26px; height: 26px; border-radius: 50%; background: var(--text); border: 5px solid var(--ground); }
+.runner b { position: absolute; left: calc(var(--at) * 100% + 24px); top: 50%; transform: translateY(-50%); font: var(--display); font-size: 2.5rem; white-space: nowrap; }
+.runner b small { font-size: .5em; margin-left: .15em; }
+.lanes-foot { padding: 24px var(--edge) 40px; }
+
+.range { display: flex; }
+.range button { padding: 8px 16px; }
+.range button + button { margin-left: -1px; }
+.range button[aria-pressed="true"] { background: var(--text); color: var(--ground); border-color: var(--text); }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: 320px; }
+.chart text { fill: var(--muted); font: 400 13px var(--body); font-variant-numeric: tabular-nums; }
+.chart .strong { fill: var(--text); font-weight: 600; paint-order: stroke; stroke: var(--ground); stroke-width: 5px; }
+.chart .grid { stroke: var(--line); }
+.chart .avg { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.chart .bar { fill: var(--orange); }
+.chart .dim .bar:not(.on) { opacity: .4; }
+.tip { position: absolute; z-index: 1; top: 0; left: 0; pointer-events: none; background: var(--text); color: var(--ground); padding: 8px 12px; font-size: .875rem; line-height: 1.4; white-space: nowrap; }
+.tip b { display: block; font-size: 1.0625rem; font-weight: 600; }
+
+/* One square per day */
+.days { position: relative; }
+.days-row { display: flex; }
+.days svg { display: block; flex: none; }
+.days text { fill: var(--muted); font: 400 13px var(--body); }
+.days-scroll { overflow-x: auto; flex: 1; min-width: 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.days rect.on { stroke: var(--text); stroke-width: 2; }
+.scale { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 14px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: .875rem; }
+.scale li { display: flex; align-items: center; gap: 6px; }
+.scale i { width: 13px; height: 13px; border-radius: 2px; }
+.key { margin: 10px 0 0; color: var(--muted); font-size: .875rem; }
+details { margin-top: 8px; }
+summary { cursor: pointer; color: var(--muted); width: fit-content; }
+summary:hover { color: var(--text); }
+.scroll { max-height: 320px; overflow: auto; margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { border: 1px solid var(--line); padding: 11px 16px; text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 600; color: var(--muted); }
+td.km { font-weight: 600; }
+.empty p { margin: 8px 0 0; color: var(--muted); max-width: 60ch; }
+footer { margin-top: 88px; padding-bottom: 48px; color: var(--muted); font-size: .875rem; }
+
+@media (min-width: 701px) { .day-list { display: none; } }
+@media (max-width: 700px) {
+  :root { --edge: 16px; }
+  section { margin-top: 64px; }
+  .stats { grid-template-columns: 1fr 1fr; justify-content: stretch; margin-top: 36px; }
+  .straight { padding-top: 32px; }
+  .race { width: 100%; justify-content: space-between; }
+  .lane { grid-template-columns: 1fr auto auto auto; gap: 0 14px; padding-block: 12px 4px; }
+  .when { display: contents; }
+  .when b { font-size: 1rem; }
+  .when span { grid-column: 1 / -1; grid-row: 2; }
+  .fact { font-size: .9375rem; }
+  .fact small { display: none; }
+  .course { grid-column: 1 / -1; grid-row: 3; min-height: 56px; margin-top: 4px; --end: 108px; }
+  .runner b { font-size: 2.125rem; }
+  .chart svg { height: 240px; }
+  th, td { padding: 10px 8px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="wrap">
+    <h1>Dhananjay’s running log</h1>
+    <p id="updated">Loading runs…</p>
+  </header>
+  <div class="wrap">
+    <p class="notice" id="sample" hidden>These are made-up runs, so you can see the layout. Your own runs replace them after the first import or sync.</p>
+    <div class="empty" id="empty" hidden><h2 id="empty-title"></h2><p id="empty-text"></p></div>
+  </div>
+
+  <div id="content" hidden>
+    <div class="wrap">
+      <div class="track" id="track">
+        <svg id="oval" role="img"></svg>
+        <div class="infield" id="infield"></div>
+      </div>
+      <p class="day-list" id="day-list"></p>
+      <dl class="stats" id="stats"></dl>
+    </div>
+
+    <section class="straight" aria-labelledby="runs-title">
+      <div class="head">
+        <div>
+          <h2 id="runs-title">Recent runs</h2>
+          <p id="race-note"></p>
+        </div>
+        <div class="race" id="race">
+          <output id="clock" aria-live="off"></output>
+          <button type="button" id="go">Race them</button>
+        </div>
+      </div>
+      <ol class="lanes" id="lanes"></ol>
+      <div class="lanes-foot"><button class="more" id="more" type="button">Show more runs</button></div>
+    </section>
+
+    <section class="wrap" aria-labelledby="days-title">
+      <div class="head"><h2 id="days-title">Running days</h2><p id="days-count"></p></div>
+      <div class="days" id="days">
+        <div class="days-row">
+          <svg id="day-names" aria-hidden="true"></svg>
+          <div class="days-scroll" id="days-scroll"><svg id="day-grid" tabindex="0" role="img"></svg></div>
+        </div>
+        <ul class="scale" id="scale" aria-label="What the colours mean"></ul>
+        <div class="tip" id="day-tip" role="status" hidden></div>
+      </div>
+    </section>
+
+    <section class="wrap" aria-labelledby="weeks-title">
+      <div class="head">
+        <h2 id="weeks-title">Distance per week</h2>
+        <div class="range" role="group" aria-label="How many weeks to show">
+          <button type="button" data-weeks="12" aria-pressed="true">12 weeks</button>
+          <button type="button" data-weeks="26" aria-pressed="false">26</button>
+          <button type="button" data-weeks="52" aria-pressed="false">52</button>
+        </div>
+      </div>
+      <div class="chart" id="chart">
+        <svg id="plot" tabindex="0" role="img" aria-label="Distance per week"></svg>
+        <div class="tip" id="tip" role="status" hidden></div>
+      </div>
+      <p class="key" id="avg-key"></p>
+      <details>
+        <summary>Show as a table</summary>
+        <div class="scroll" tabindex="0" aria-label="Weekly totals"><table>
+          <thead><tr><th scope="col">Week starting</th><th scope="col">Distance</th><th scope="col">Runs</th></tr></thead>
+          <tbody id="week-rows"></tbody>
+        </table></div>
+      </details>
+    </section>
+  </div>
+</main>
+<footer class="wrap">Runs recorded on <a href="https://www.strava.com/dashboard">Strava</a>. Weeks start on Monday.</footer>
+
+<script>
+const DAY = 864e5, WEEK = 7 * DAY, AVERAGE_WEEKS = 12;
+const $ = id => document.getElementById(id);
+
+// Days are handled as UTC midnights, so clock changes never move a run.
+const toDay = s => Date.parse(s + "T00:00:00Z");
+const monday = t => t - ((new Date(t).getUTCDay() + 6) % 7) * DAY;
+const now = new Date();
+const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+const thisWeek = monday(today);
+
+const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const shortDate = t => { const d = new Date(t); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
+const longDate = t => `${shortDate(t)} ${new Date(t).getUTCFullYear()}`;
+const two = n => String(n).padStart(2, "0");
+const km = m => (m / 1000).toFixed(1);
+const whole = n => Math.round(n).toLocaleString("en-IN");
+const clock = s => {
+  s = Math.round(s);
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
+  return h ? `${h}:${two(m)}:${two(sec)}` : `${m}:${two(sec)}`;
+};
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+let runs = [], byWeek = new Map(), weeksShown = 12, rowsShown = 8, picked = null, geometry = null;
+
+function weekAt(t) { return byWeek.get(t) || { distance: 0, count: 0 }; }
+
+function average() {
+  // Full weeks only, rest weeks included, going back no further than the first run.
+  const first = monday(toDay(runs[runs.length - 1].date));
+  const n = Math.min(AVERAGE_WEEKS, Math.round((thisWeek - first) / WEEK));
+  let sum = 0;
+  for (let i = 1; i <= n; i++) sum += weekAt(thisWeek - i * WEEK).distance;
+  return { n, metres: n > 0 ? sum / n : null };
+}
+
+function drawStats() {
+  const total = runs.reduce((s, r) => s + r.distance_m, 0);
+  const climb = runs.reduce((s, r) => s + r.elevation_m, 0);
+  const longest = runs.reduce((b, r) => r.distance_m > b.distance_m ? r : b);
+  const avg = average();
+  const items = [
+    ["Total distance", whole(total / 1000), "km", plural(runs.length, "run")],
+    ["Weekly average", avg.metres === null ? "–" : km(avg.metres), avg.metres === null ? "" : "km",
+      avg.metres === null ? "After your first full week" : `Last ${plural(avg.n, "full week")}`],
+    ["Total elevation", whole(climb), "m", `Since ${longDate(toDay(runs[runs.length - 1].date))}`],
+    ["Longest run", km(longest.distance_m), "km", longDate(toDay(longest.date))],
+  ];
+  $("stats").innerHTML = items.map(([label, value, unit, note]) =>
+    `<div><dt>${label}</dt><dd class="value">${value}<small>${unit}</small></dd><dd class="note">${note}</dd></div>`).join("");
+}
+
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+let trackWidth = 0;
+
+// The track: seven lanes, Monday inside. The orange part of a lane is that day's distance.
+function drawTrack() {
+  const svg = $("oval"), W = svg.clientWidth;
+  if (!W || W === trackWidth) return;
+  const firstDraw = !trackWidth;
+  trackWidth = W;
+  // Before the first run of a new week, show the last one instead of an empty track
+  const start = weekAt(thisWeek).count || !weekAt(thisWeek - WEEK).count ? thisWeek : thisWeek - WEEK;
+  const week = weekAt(start);
+  const perDay = WEEKDAYS.map((_, d) => (byDay.get(start + d * DAY)?.distance || 0) / 1000);
+  // One lap is 10 km, or more in a week with a longer day
+  let lap = 10;
+  while (Math.max(...perDay) / lap > .94) lap += 5;
+
+  const pitch = Math.max(12, Math.min(24, W / 48)), lane = pitch - 3;
+  const H = Math.round(W < 600 ? W * .92 : Math.min(W * .47, 540));
+  const outer = H / 2 - pitch / 2, half = W / 2 - pitch / 2 - outer, cx = W / 2, cy = H / 2;
+  const path = R => `M${cx + half} ${cy + R}A${R} ${R} 0 0 0 ${cx + half} ${cy - R}H${cx - half}A${R} ${R} 0 0 0 ${cx - half} ${cy + R}Z`;
+  const inner = outer - 6 * pitch;
+  let out = "";
+  perDay.forEach((d, i) => {
+    const R = inner + i * pitch, share = d / lap * 100;
+    out += `<path class="lane-bed" stroke-width="${lane}" d="${path(R)}"/>`;
+    if (d) out += `<path class="lane-run" stroke-width="${lane}" pathLength="100" stroke-dasharray="${share} 200" data-share="${share}" d="${path(R)}"/>`;
+    if (pitch >= 15) out += `<text x="${cx + half - 8}" y="${cy + R + 4.5}" text-anchor="end">${WEEKDAYS[i]}</text>`;
+  });
+  out += `<path class="finish" d="M${cx + half} ${cy + inner - pitch / 2}V${cy + outer + pitch / 2}"/>`;
+  svg.setAttribute("height", H);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = out;
+
+  const name = start === thisWeek ? "This week" : "Last week";
+  const said = perDay.map((d, i) => d ? `${WEEKDAYS[i]} ${d.toFixed(1)} km` : "").filter(Boolean).join(", ");
+  svg.setAttribute("aria-label", `${name}: ${km(week.distance)} km. ${said}`);
+  $("day-list").textContent = said;
+  const room = inner - pitch / 2;
+  $("infield").style.setProperty("--big", `${Math.min(room * (W < 600 ? 1.15 : 1.4), (half + room) * .62)}px`);
+  $("infield").innerHTML = `<p>${name}</p><p class="big">${km(week.distance)}<small>km</small></p>
+    <p class="sub">${week.count ? plural(week.count, "run") : "No runs yet"}, 1 lap is ${lap} km</p>`;
+
+  if (firstDraw && !calm.matches) svg.querySelectorAll(".lane-run").forEach(p =>
+    p.animate([{ strokeDasharray: "0 200" }, { strokeDasharray: `${p.dataset.share} 200` }],
+      { duration: 1400, easing: "cubic-bezier(.2, .7, .2, 1)" }));
+}
+
+function niceStep(max) {
+  const raw = max / 4, p = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 5, 10].map(k => k * p).find(s => s >= raw);
+}
+
+function weekList() {
+  return Array.from({ length: weeksShown }, (_, i) => {
+    const start = thisWeek - (weeksShown - 1 - i) * WEEK;
+    return { start, ...weekAt(start) };
+  });
+}
+
+function drawChart() {
+  const svg = $("plot"), W = svg.clientWidth, H = svg.clientHeight;
+  if (!W) return;
+  const weeks = weekList(), avg = average().metres;
+  const L = 36, R = 6, T = 26, B = 28, w = W - L - R, h = H - T - B;
+  const max = Math.max(1, avg ? avg / 1000 : 0, ...weeks.map(d => d.distance / 1000));
+  const step = niceStep(max), top = Math.ceil(max / step - 1e-9) * step;
+  const y = v => T + h - (v / top) * h;
+  const slot = w / weeks.length, bw = Math.min(24, Math.max(2, slot - Math.max(2, slot * .3)));
+  const cx = i => L + slot * (i + .5);
+  let out = "";
+
+  for (let v = 0; v <= top + 1e-9; v += step) {
+    const label = +v.toFixed(1);
+    out += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${label}</text>`;
+  }
+  const best = weeks.reduce((b, d, i) => d.distance > weeks[b].distance ? i : b, 0);
+  weeks.forEach((d, i) => {
+    if (!d.distance) return;
+    const x = cx(i) - bw / 2, t = y(d.distance / 1000), base = y(0), r = Math.min(4, bw / 2, base - t);
+    out += `<path class="bar" data-i="${i}" d="M${x} ${base}V${t + r}Q${x} ${t} ${x + r} ${t}H${x + bw - r}Q${x + bw} ${t} ${x + bw} ${t + r}V${base}Z"/>`;
+  });
+  if (avg) out += `<line class="avg" x1="${L}" x2="${W - R}" y1="${y(avg / 1000)}" y2="${y(avg / 1000)}"/>`;
+  if (weeks[best].distance) {
+    const x = Math.min(W - R - 24, Math.max(L + 24, cx(best)));
+    out += `<text class="strong" x="${x}" y="${y(weeks[best].distance / 1000) - 8}" text-anchor="middle">${km(weeks[best].distance)} km</text>`;
+  }
+  // Date labels, counted back from this week and never closer than 72px
+  const every = Math.max(1, Math.ceil(72 / slot));
+  for (let i = weeks.length - 1; i >= 0; i -= every) {
+    const last = i === weeks.length - 1, x = last ? W - R : cx(i);
+    if (!last && (x < L + 16 || x > W - R - 92)) continue;
+    out += `<text x="${x}" y="${H - 8}" text-anchor="${last ? "end" : "middle"}">${last ? "This week" : shortDate(weeks[i].start)}</text>`;
+  }
+  svg.innerHTML = out;
+  svg.setAttribute("aria-label", `Distance per week for the last ${weeks.length} weeks. ` +
+    `Highest: ${km(weeks[best].distance)} km. ${avg ? `Weekly average: ${km(avg)} km. ` : ""}Use the left and right arrow keys to read each week.`);
+  geometry = { weeks, slot, L, cx, y, W };
+  $("avg-key").textContent = avg ? `Dashed line: weekly average, ${km(avg)} km` : "";
+  $("week-rows").innerHTML = [...weeks].reverse().map(d =>
+    `<tr><td>${longDate(d.start)}</td><td class="km">${km(d.distance)} km</td><td>${d.count}</td></tr>`).join("");
+  pick(null);
+}
+
+function pick(i) {
+  picked = i;
+  const svg = $("plot"), tip = $("tip");
+  svg.classList.toggle("dim", i !== null);
+  svg.querySelectorAll(".bar").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
+  tip.hidden = i === null;
+  if (i === null) return;
+  const g = geometry, d = g.weeks[i];
+  tip.innerHTML = `<b>${km(d.distance)} km</b>${shortDate(d.start)} to ${shortDate(d.start + 6 * DAY)}, ${plural(d.count, "run")}`;
+  const box = $("chart").getBoundingClientRect(), plot = svg.getBoundingClientRect();
+  const x = plot.left - box.left + g.cx(i) - tip.offsetWidth / 2;
+  const top = plot.top - box.top + g.y(d.distance / 1000) - tip.offsetHeight - 8;
+  tip.style.transform = `translate(${Math.max(4, Math.min($("chart").clientWidth - tip.offsetWidth - 4, x))}px, ${Math.max(4, top)}px)`;
+}
+
+// Running days: one square per day, one column per week, Monday at the top.
+// Change these two lines together to move the colour steps (in km).
+const DAY_STEPS = [5, 10, 15];
+const DAY_NAMES = ["No run", "Up to 5 km", "5 to 10 km", "10 to 15 km", "15 km or more"];
+const DAY_WEEKS = 53, GAP = 3, LABEL_H = 22;
+const byDay = new Map();
+const daysStart = thisWeek - (DAY_WEEKS - 1) * WEEK;
+const dayTotal = Math.round((today - daysStart) / DAY) + 1;
+let pickedDay = null, cell = 0;
+
+function drawDays() {
+  const scroll = $("days-scroll"), grid = $("day-grid"), names = $("day-names");
+  names.setAttribute("width", 34);
+  if (!scroll.clientWidth) return;
+  // Fill the width on a big screen; on a small one keep squares readable and scroll sideways.
+  const size = Math.max(13, Math.floor((scroll.clientWidth + GAP) / DAY_WEEKS) - GAP);
+  if (size === cell) return;
+  cell = size;
+  const pitch = cell + GAP, W = DAY_WEEKS * pitch - GAP + 2, H = LABEL_H + 7 * pitch - GAP + 2;
+  let out = "", lastLabel = -Infinity;
+  for (let c = 0; c < DAY_WEEKS; c++) {
+    // Name a month above the week that holds its first day
+    const first = Array.from({ length: 7 }, (_, d) => daysStart + c * WEEK + d * DAY).find(t => new Date(t).getUTCDate() === 1);
+    if (first === undefined || first > today || c * pitch > W - 26 || c * pitch - lastLabel < 32) continue;
+    lastLabel = c * pitch;
+    out += `<text x="${c * pitch + 1}" y="13">${MONTHS[new Date(first).getUTCMonth()]}</text>`;
+  }
+  for (let i = 0; i < dayTotal; i++) {
+    const d = byDay.get(daysStart + i * DAY);
+    const level = d ? 1 + DAY_STEPS.filter(k => d.distance / 1000 >= k).length : 0;
+    out += `<rect data-i="${i}" x="${Math.floor(i / 7) * pitch + 1}" y="${LABEL_H + (i % 7) * pitch}" width="${cell}" height="${cell}" rx="2" style="fill:var(--d${level})"/>`;
+  }
+  for (const el of [grid, names]) el.setAttribute("height", H);
+  grid.setAttribute("width", W);
+  grid.innerHTML = out;
+  names.innerHTML = [["Mon", 0], ["Wed", 2], ["Fri", 4], ["Sun", 6]].map(([n, d]) =>
+    `<text x="0" y="${LABEL_H + d * pitch + cell / 2 + 4.5}">${n}</text>`).join("");
+  scroll.scrollLeft = scroll.scrollWidth;
+  pickDay(null);
+}
+
+function describeDays() {
+  let count = 0;
+  for (let i = 0; i < dayTotal; i++) if (byDay.has(daysStart + i * DAY)) count++;
+  $("days-count").textContent = `${plural(count, "day")} with a run since ${longDate(daysStart)}`;
+  $("day-grid").setAttribute("aria-label", `One square per day since ${longDate(daysStart)}. ${plural(count, "day")} with a run. Use the arrow keys to read each day.`);
+  $("scale").innerHTML = DAY_NAMES.map((n, i) => `<li><i style="background:var(--d${i})"></i>${n}</li>`).join("");
+}
+
+function pickDay(i, bring) {
+  const grid = $("day-grid"), tip = $("day-tip");
+  grid.querySelector(".on")?.classList.remove("on");
+  pickedDay = i;
+  tip.hidden = i === null;
+  if (i === null) return;
+  const square = grid.querySelector(`[data-i="${i}"]`), scroll = $("days-scroll");
+  square.classList.add("on");
+  if (bring) {
+    const x = +square.getAttribute("x");
+    if (x < scroll.scrollLeft) scroll.scrollLeft = x - cell;
+    else if (x + cell > scroll.scrollLeft + scroll.clientWidth) scroll.scrollLeft = x + 2 * cell - scroll.clientWidth;
+  }
+  const t = daysStart + i * DAY, d = byDay.get(t);
+  tip.innerHTML = `<b>${d ? km(d.distance) + " km" : "No run"}</b>${longDate(t)}${d && d.count > 1 ? `, ${d.count} runs` : ""}`;
+  const box = $("days").getBoundingClientRect(), at = square.getBoundingClientRect();
+  const x = at.left - box.left + cell / 2 - tip.offsetWidth / 2;
+  tip.style.transform = `translate(${Math.max(4, Math.min(box.width - tip.offsetWidth - 6, x))}px, ${at.top - box.top - tip.offsetHeight - 8}px)`;
+}
+
+// What made a run stand out, compared with the 90 days before it
+function highlight(i) {
+  const r = runs[i], from = toDay(r.date) - 90 * DAY;
+  const before = runs.slice(i + 1).filter(o => toDay(o.date) >= from);
+  if (before.length < 5) return "";
+  const longest = before.every(o => o.distance_m < r.distance_m);
+  const fastest = r.pace_s_per_km && before.every(o => !o.pace_s_per_km || o.pace_s_per_km > r.pace_s_per_km);
+  return longest && fastest ? "Longest and fastest in 90 days" : longest ? "Longest in 90 days" : fastest ? "Fastest in 90 days" : "";
+}
+
+let racing = 0;
+function setRunner(lane, metres, max) {
+  lane.style.setProperty("--at", metres / max);
+  lane.querySelector(".runner b").firstChild.data = (metres / 1000).toFixed(2);
+}
+
+function drawRuns() {
+  cancelAnimationFrame(racing);
+  const shown = runs.slice(0, rowsShown), max = Math.max(1, ...shown.map(r => r.distance_m));
+  $("lanes").style.setProperty("--five", `${5000 / max * 100}%`);
+  $("lanes").innerHTML = shown.map((r, i) => {
+    const t = toDay(r.date), day = WEEKDAYS[(new Date(t).getUTCDay() + 6) % 7], note = highlight(i);
+    const date = t >= Date.UTC(now.getFullYear(), 0, 1) ? shortDate(t) : longDate(t);
+    return `<li class="lane" style="--at:${r.distance_m / max}">
+      <p class="when"><b>${day} ${date}</b>${note ? `<span>${note}</span>` : ""}</p>
+      <div class="course"><div class="runner"><i></i><b>${(r.distance_m / 1000).toFixed(2)}<small>km</small></b></div></div>
+      <p class="fact"><small>Pace</small>${r.pace_s_per_km ? clock(r.pace_s_per_km) + "/km" : "–"}</p>
+      <p class="fact"><small>Time</small>${clock(r.moving_time_s)}</p>
+      <p class="fact"><small>Elevation</small>${whole(r.elevation_m)} m</p></li>`;
+  }).join("");
+  $("clock").textContent = "";
+  $("race-note").textContent = max >= 5000 ? "Each lane is one run. The marks are 5 km apart." : "Each lane is one run.";
+  $("more").parentElement.hidden = rowsShown >= runs.length;
+  $("race").hidden = calm.matches || shown.length < 2;
+}
+
+// Every run starts together and moves at its own average pace. The longest one takes 7 seconds.
+function race() {
+  cancelAnimationFrame(racing);
+  const shown = runs.slice(0, rowsShown), lanes = [...$("lanes").children];
+  const max = Math.max(1, ...shown.map(r => r.distance_m)), end = Math.max(1, ...shown.map(r => r.moving_time_s));
+  const from = performance.now();
+  const step = at => {
+    const t = Math.min(1, Math.max(0, at - from) / 7000) * end;
+    shown.forEach((r, i) => setRunner(lanes[i], r.distance_m * (r.moving_time_s ? Math.min(1, t / r.moving_time_s) : 1), max));
+    $("clock").textContent = clock(Math.floor(t));
+    if (t < end) racing = requestAnimationFrame(step);
+  };
+  step(from);
+}
+
+function showEmpty(title, text) {
+  $("updated").textContent = "";
+  $("empty-title").textContent = title;
+  $("empty-text").textContent = text;
+  $("empty").hidden = false;
+}
+
+const chart = $("plot");
+chart.addEventListener("pointermove", e => {
+  if (!geometry) return;
+  const i = Math.floor((e.clientX - chart.getBoundingClientRect().left - geometry.L) / geometry.slot);
+  pick(i >= 0 && i < geometry.weeks.length ? i : null);
+});
+chart.addEventListener("pointerdown", e => chart.dispatchEvent(new PointerEvent("pointermove", e)));
+chart.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") pick(null); });
+chart.addEventListener("blur", () => pick(null));
+chart.addEventListener("keydown", e => {
+  const last = geometry.weeks.length - 1;
+  const to = { ArrowLeft: picked === null ? last : Math.max(0, picked - 1), ArrowRight: picked === null ? 0 : Math.min(last, picked + 1), Home: 0, End: last }[e.key];
+  if (to !== undefined) { e.preventDefault(); pick(to); }
+  if (e.key === "Escape") pick(null);
+});
+const grid = $("day-grid");
+const dayUnder = e => { const i = e.target.dataset?.i; pickDay(i === undefined ? null : +i); };
+grid.addEventListener("pointerover", dayUnder);
+grid.addEventListener("mousedown", e => e.preventDefault()); // a click picks a day without a focus ring
+grid.addEventListener("click", dayUnder);
+grid.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") pickDay(null); });
+grid.addEventListener("blur", () => pickDay(null));
+$("days-scroll").addEventListener("scroll", () => { if (document.activeElement !== grid) pickDay(null); });
+grid.addEventListener("keydown", e => {
+  const last = dayTotal - 1, by = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[e.key];
+  if (by) { e.preventDefault(); pickDay(pickedDay === null ? last : Math.max(0, Math.min(last, pickedDay + by)), true); }
+  if (e.key === "Escape") pickDay(null);
+});
+document.querySelectorAll(".range button").forEach(b => b.addEventListener("click", () => {
+  weeksShown = +b.dataset.weeks;
+  document.querySelectorAll(".range button").forEach(o => o.setAttribute("aria-pressed", o === b));
+  drawChart();
+}));
+$("more").addEventListener("click", () => { rowsShown += 12; drawRuns(); });
+$("go").addEventListener("click", race);
+
+(async () => {
+  let data;
+  try {
+    const res = await fetch("data/runs.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    data = await res.json();
+  } catch {
+    showEmpty("The run data didn't load", location.protocol === "file:"
+      ? "Browsers block this when the page is opened as a file. Run python3 -m http.server in this folder, then open localhost:8000."
+      : "Check that data/runs.json exists, then reload the page.");
+    return;
+  }
+  runs = data.runs || [];
+  if (!runs.length) {
+    showEmpty("No runs yet", "Runs appear here after the first import or sync.");
+    return;
+  }
+  for (const r of runs) {
+    const t = monday(toDay(r.date)), w = byWeek.get(t) || { distance: 0, count: 0 };
+    w.distance += r.distance_m; w.count++;
+    byWeek.set(t, w);
+    const day = byDay.get(toDay(r.date)) || { distance: 0, count: 0 };
+    day.distance += r.distance_m; day.count++;
+    byDay.set(toDay(r.date), day);
+  }
+  $("sample").hidden = data.source !== "sample";
+  $("updated").textContent = `Last run: ${longDate(toDay(runs[0].date))}`;
+  $("content").hidden = false;
+  drawTrack(); drawStats(); describeDays(); drawDays(); drawRuns(); drawChart();
+  new ResizeObserver(drawChart).observe($("chart"));
+  new ResizeObserver(drawDays).observe($("days"));
+  new ResizeObserver(drawTrack).observe($("track"));
+  // Run the race once, when it first comes into view
+  if (!calm.matches && runs.length > 1) new IntersectionObserver((seen, watcher) => {
+    if (seen.some(e => e.isIntersecting)) { watcher.disconnect(); race(); }
+  }, { rootMargin: "0px 0px -35% 0px" }).observe($("lanes"));
+})();
+</script>
+</body>
+</html>
