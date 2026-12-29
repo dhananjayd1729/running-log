@@ -249,7 +249,7 @@ const clock = s => {
 };
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-let runs = [], byWeek = new Map(), weeksShown = 12, rowsShown = 8, picked = null, geometry = null;
+let runs = [], byWeek = new Map(), weeksShown = 12, rowsShown = 10, picked = null, geometry = null;
 
 function weekAt(t) { return byWeek.get(t) || { distance: 0, count: 0 }; }
 
