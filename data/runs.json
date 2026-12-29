@@ -1,7 +1,14 @@
 {
  "source": "strava-api",
- "updated": "2026-12-26T16:43:41Z",
+ "updated": "2026-12-29T14:55:30Z",
  "runs": [
+  {
+   "date": "2026-12-29",
+   "distance_m": 2003.6,
+   "moving_time_s": 742,
+   "pace_s_per_km": 370,
+   "elevation_m": 55.6
+  },
   {
    "date": "2026-12-26",
    "distance_m": 1003.3,
