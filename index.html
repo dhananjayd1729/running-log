@@ -292,8 +292,8 @@ function drawTrack() {
   const start = weekAt(thisWeek).count || !weekAt(thisWeek - WEEK).count ? thisWeek : thisWeek - WEEK;
   const week = weekAt(start);
   const perDay = WEEKDAYS.map((_, d) => (byDay.get(start + d * DAY)?.distance || 0) / 1000);
-  // One lap is 10 km, or more in a week with a longer day
-  let lap = 10;
+  // One lap is 5 km, or more in a week with a longer day
+  let lap = 5;
   while (Math.max(...perDay) / lap > .94) lap += 5;
 
   const pitch = Math.max(12, Math.min(24, W / 48)), lane = pitch - 3;
