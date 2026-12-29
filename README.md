@@ -60,3 +60,5 @@ python3 -m http.server --bind 127.0.0.1
 Then open http://localhost:8000. Opening `index.html` directly won't load the data.
 
 Fonts: Barlow and Barlow Condensed, under the SIL Open Font License (`fonts/OFL.txt`).
+
+.
