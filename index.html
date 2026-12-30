@@ -46,6 +46,8 @@ header p { margin: 0; color: var(--muted); }
 .track path { fill: none; }
 .track .lane-bed { stroke: var(--d0); }
 .track .lane-run { stroke: var(--orange); }
+.track .jogger path { stroke: var(--text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.track .jogger circle { fill: var(--text); }
 .track .finish { stroke: var(--text); stroke-width: 3; }
 .track text { fill: var(--muted); font: 600 12px var(--body); }
 .infield { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
@@ -282,6 +284,53 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 let trackWidth = 0;
 
+// The little runner, drawn in a 24 by 24 box and facing right. Phase null means standing still.
+function pose(phase) {
+  const hip = [11, 13.5], neck = phase === null ? [11, 7.5] : [13, 7.5];
+  const limb = ([x, y], upper, lower, a, b) => {
+    const mx = x + upper * Math.sin(a), my = y + upper * Math.cos(a);
+    return `M${x} ${y}L${mx.toFixed(1)} ${my.toFixed(1)}L${(mx + lower * Math.sin(b)).toFixed(1)} ${(my + lower * Math.cos(b)).toFixed(1)}`;
+  };
+  const leg = f => { const a = .25 + .85 * Math.sin(f); return limb(hip, 4.5, 4.8, a, a - .35 - .85 * (1 + Math.cos(f)) / 2); };
+  const arm = f => { const a = -.8 * Math.sin(f); return limb(neck, 3.6, 3.4, a, a + 1.5); };
+  const limbs = phase === null
+    ? limb(hip, 4.5, 4.8, .3, .3) + limb(hip, 4.5, 4.8, -.3, -.3) + limb(neck, 3.6, 3.2, .65, .2) + limb(neck, 3.6, 3.2, -.65, -.2)
+    : leg(phase) + leg(phase + Math.PI) + arm(phase) + arm(phase + Math.PI);
+  return { d: `M${neck}L${hip}${limbs}`, head: phase === null ? 11 : 14.5 };
+}
+
+// Fill each orange lane up to a point in time, with its runner just ahead of the orange.
+// All runners go at the same speed; the longest day takes RUN_MS.
+const RUN_MS = 4000;
+let trackTime = 0;
+function moveJoggers() {
+  const lanes = [...$("oval").querySelectorAll(".lane-run")];
+  const most = Math.max(...lanes.map(p => +p.dataset.share));
+  lanes.forEach(p => {
+    const share = +p.dataset.share, at = Math.min(share, trackTime / RUN_MS * most), running = at < share;
+    p.setAttribute("stroke-dasharray", `${at} 200`);
+    const j = p.nextElementSibling, size = +j.dataset.size, long = p.getTotalLength();
+    const spot = at / 100 * long + size * .42;
+    const a = p.getPointAtLength(spot), b = p.getPointAtLength(spot + 1), turn = Math.atan2(b.y - a.y, b.x - a.x);
+    // Always head up: lean into the bend, and turn round where the lane doubles back
+    const face = Math.cos(turn) < 0 ? -1 : 1, lean = running ? 14 * Math.sin(2 * turn) : 0, k = size / 24;
+    const { d, head } = pose(running ? trackTime / 1000 * 2.6 * 2 * Math.PI : null);
+    j.setAttribute("transform", `translate(${a.x} ${a.y}) rotate(${lean}) scale(${face * k} ${k}) translate(-12 -12)`);
+    j.firstChild.setAttribute("d", d);
+    j.lastChild.setAttribute("cx", head);
+  });
+}
+function startJoggers() {
+  let from = null;
+  const step = now => {
+    from ??= now;
+    trackTime = Math.min(RUN_MS, now - from);
+    moveJoggers();
+    if (trackTime < RUN_MS) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 // The track: seven lanes, Monday inside. The orange part of a lane is that day's distance.
 function drawTrack() {
   const svg = $("oval"), W = svg.clientWidth;
@@ -305,7 +354,7 @@ function drawTrack() {
   perDay.forEach((d, i) => {
     const R = inner + i * pitch, share = d / lap * 100;
     out += `<path class="lane-bed" stroke-width="${lane}" d="${path(R)}"/>`;
-    if (d) out += `<path class="lane-run" stroke-width="${lane}" pathLength="100" stroke-dasharray="${share} 200" data-share="${share}" d="${path(R)}"/>`;
+    if (d) out += `<path class="lane-run" stroke-width="${lane}" pathLength="100" stroke-dasharray="0 200" data-share="${share}" d="${path(R)}"/><g class="jogger" data-size="${lane + 1}"><path/><circle cy="3.6" r="3"/></g>`;
     if (pitch >= 15) out += `<text x="${cx + half - 8}" y="${cy + R + 4.5}" text-anchor="end">${WEEKDAYS[i]}</text>`;
   });
   out += `<path class="finish" d="M${cx + half} ${cy + inner - pitch / 2}V${cy + outer + pitch / 2}"/>`;
@@ -322,9 +371,9 @@ function drawTrack() {
   $("infield").innerHTML = `<p>${name}</p><p class="big">${km(week.distance)}<small>km</small></p>
     <p class="sub">${week.count ? plural(week.count, "run") : "No runs yet"}, 1 lap is ${lap} km</p>`;
 
-  if (firstDraw && !calm.matches) svg.querySelectorAll(".lane-run").forEach(p =>
-    p.animate([{ strokeDasharray: "0 200" }, { strokeDasharray: `${p.dataset.share} 200` }],
-      { duration: 1400, easing: "cubic-bezier(.2, .7, .2, 1)" }));
+  if (firstDraw && calm.matches) trackTime = RUN_MS;
+  moveJoggers();
+  if (firstDraw && !calm.matches) startJoggers();
 }
 
 function niceStep(max) {
