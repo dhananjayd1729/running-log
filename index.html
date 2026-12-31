@@ -320,6 +320,8 @@ function moveJoggers() {
     const orange = alongLane(share * done, r, inner, half);
     p.setAttribute("stroke-dasharray", `${orange} 99999`);
     const j = p.nextElementSibling, size = +j.dataset.size;
+    // The day's name turns dark once the orange is behind it
+    if (j.nextElementSibling.matches("text")) j.nextElementSibling.classList.toggle("covered", share * done > .97);
     const spot = orange + size * .42, round = p.getTotalLength();
     const a = p.getPointAtLength(spot % round), b = p.getPointAtLength((spot + 1) % round), turn = Math.atan2(b.y - a.y, b.x - a.x);
     // Always head up: lean into the bend, and turn round where the lane doubles back
@@ -364,7 +366,7 @@ function drawTrack() {
     const R = inner + i * pitch, share = d / lap, secs = byDay.get(start + i * DAY)?.time || 0;
     out += `<path class="lane-bed" stroke-width="${lane}" d="${path(R)}"/>`;
     if (d) out += `<path class="lane-run" stroke-width="${lane}" stroke-dasharray="0 99999" data-share="${share}" data-secs="${secs}" data-r="${R}" data-inner="${inner}" data-half="${half}" d="${path(R)}"/><g class="jogger" data-size="${lane + 1}"><path/><circle cy="3.6" r="3"/></g>`;
-    if (pitch >= 15) out += `<text${share > .94 ? ' class="covered"' : ""} x="${cx + half - 8}" y="${cy + R + 4.5}" text-anchor="end">${WEEKDAYS[i]}</text>`;
+    if (pitch >= 15) out += `<text x="${cx + half - 8}" y="${cy + R + 4.5}" text-anchor="end">${WEEKDAYS[i]}</text>`;
   });
   out += `<path class="finish" d="M${cx + half} ${cy + inner - pitch / 2}V${cy + outer + pitch / 2}"/>`;
   svg.setAttribute("height", H);
